@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="FieldOps — AI-powered SOP generator for landscaping businesses. Create professional standard operating procedures, safety protocols, and training documents in seconds.">
+<title>FieldOps — Landscaping SOP Generator</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f2e1a'/%3E%3Cpath d='M16 6L8 11v8l8 6 8-6v-8L16 6z' fill='%233a9652'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --g900:#0f2e1a;--g800:#1a4a2a;--g700:#1f5c31;--g600:#2d7a42;
+  --g500:#3a9652;--g400:#52b36b;--g300:#7dcb93;--g200:#b6e4c3;--g100:#ddf2e4;--g50:#f2fbf5;
+  --e700:#5c3d20;--e600:#7a5230;--e400:#b87f4e;--e100:#f5e8d8;
+  --s900:#1c1c1a;--s700:#3a3a36;--s600:#525250;--s500:#6b6b65;--s400:#8a8a84;
+  --s300:#b0b0a8;--s200:#d4d4cc;--s100:#f0efe8;--s50:#f8f7f3;--white:#fff;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:16px;--r-xl:20px;
+  --sh-sm:0 1px 3px rgba(15,46,26,.08),0 1px 2px rgba(0,0,0,.04);
+  --sh-md:0 4px 16px rgba(15,46,26,.10),0 1px 4px rgba(0,0,0,.05);
+  --sh-lg:0 8px 32px rgba(0,0,0,.16),0 2px 8px rgba(0,0,0,.08);
+}
+
+body{font-family:'DM Sans',sans-serif;background:var(--s50);color:var(--s900);min-height:100vh;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* ══════════════════════════════
+   TOAST NOTIFICATIONS
+══════════════════════════════ */
+#toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--s900);color:#fff;font-size:13.5px;font-weight:500;padding:10px 16px;border-radius:var(--r-md);box-shadow:var(--sh-lg);opacity:0;transform:translateY(8px);transition:all .2s ease;pointer-events:none;display:flex;align-items:center;gap:8px;max-width:280px}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.toast-success{background:var(--g700)}
+.toast.toast-error{background:#b91c1c}
+.toast svg{width:14px;height:14px;flex-shrink:0}
+
+/* ══════════════════════════════
+   HEADER
+══════════════════════════════ */
+header{background:var(--g900);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:200;border-bottom:1px solid rgba(255,255,255,.06)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
+.logo-mark{width:30px;height:30px;background:var(--g500);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.logo-mark svg{width:18px;height:18px}
+.logo-name{font-family:'DM Serif Display',serif;font-size:18px;color:#fff;letter-spacing:.01em}
+.logo-tag{font-size:10px;color:var(--g400);font-weight:500;letter-spacing:.05em;text-transform:uppercase}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.usage-pill{font-size:12px;font-weight:500;color:rgba(255,255,255,.6);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:5px 12px;border-radius:20px;white-space:nowrap;transition:all .2s}
+.usage-pill.warning{border-color:rgba(240,165,0,.4);color:#fbbf24}
+.usage-pill.empty{border-color:rgba(239,68,68,.35);color:#f87171}
+.usage-pill .count{font-weight:700}
+.btn-h{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:6px 14px;border-radius:var(--r-sm);cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-h-ghost{border:1px solid rgba(255,255,255,.18);background:transparent;color:rgba(255,255,255,.8)}
+.btn-h-ghost:hover{border-color:rgba(255,255,255,.4);color:#fff}
+.btn-h-primary{background:var(--g500);border:1px solid var(--g500);color:#fff;font-weight:600}
+.btn-h-primary:hover{background:var(--g400);border-color:var(--g400)}
+
+/* ══════════════════════════════
+   UPGRADE BANNER
+══════════════════════════════ */
+.upgrade-banner{background:linear-gradient(90deg,var(--e700),#7a4a25);border-bottom:1px solid #8b5e35;padding:.7rem 1.5rem;display:none;align-items:center;justify-content:space-between;gap:1rem}
+.upgrade-banner.show{display:flex}
+.ub-text{font-size:13px;color:rgba(255,255,255,.85);flex:1}
+.ub-text strong{color:var(--e400)}
+.btn-ub{font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;color:#fff;background:var(--e400);border:none;padding:6px 16px;border-radius:var(--r-sm);cursor:pointer;transition:background .15s;white-space:nowrap;flex-shrink:0}
+.btn-ub:hover{background:#c98a57}
+
+/* ══════════════════════════════
+   APP SHELL
+══════════════════════════════ */
+.app-shell{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 56px)}
+
+/* ══════════════════════════════
+   SIDEBAR
+══════════════════════════════ */
+aside{background:var(--white);border-right:1px solid #e4e2db;display:flex;flex-direction:column;overflow-y:auto;position:sticky;top:56px;height:calc(100vh - 56px)}
+.sb-inner{flex:1;padding:1.25rem 0;display:flex;flex-direction:column}
+.sb-sec{padding:0 1rem;margin-bottom:1.1rem}
+.sb-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--s300);margin-bottom:.4rem;padding:0 .3rem}
+.sb-btn{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:var(--r-sm);cursor:pointer;font-size:13px;color:var(--s600);font-weight:400;border:none;background:none;width:100%;text-align:left;transition:background .1s,color .1s}
+.sb-btn:hover{background:var(--s50);color:var(--s900)}
+.sb-btn.active{background:var(--g50);color:var(--g700);font-weight:500}
+.sb-btn svg{width:14px;height:14px;flex-shrink:0;opacity:.6}
+.sb-btn.active svg,.sb-btn:hover svg{opacity:1}
+.sb-div{height:1px;background:#e4e2db;margin:.8rem 1rem}
+
+/* Doc list */
+.doc-list-wrap{padding:0 1rem;flex:1}
+.doc-empty-msg{font-size:12px;color:var(--s300);padding:.25rem .3rem;line-height:1.55}
+.doc-row{display:flex;align-items:center;gap:0;border-radius:var(--r-sm);margin-bottom:2px;transition:background .1s;position:relative}
+.doc-row:hover{background:var(--s50)}
+.doc-row:hover .doc-del{opacity:1}
+.doc-row.selected{background:var(--g50)}
+.doc-btn{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;flex:1;border:none;background:none;cursor:pointer;text-align:left;min-width:0}
+.doc-ico{width:24px;height:24px;background:var(--g100);border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.doc-ico svg{width:12px;height:12px;color:var(--g700)}
+.doc-meta{flex:1;min-width:0}
+.doc-title{font-size:12.5px;font-weight:500;color:var(--s900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-date{font-size:11px;color:var(--s300);margin-top:1px}
+.doc-del{opacity:0;background:none;border:none;cursor:pointer;padding:6px 8px;color:var(--s300);transition:opacity .15s,color .15s;flex-shrink:0;line-height:1}
+.doc-del:hover{color:#c00}
+
+/* Seasonal panel */
+.seasonal-box{margin:0 1rem 1rem;background:var(--e100);border:1px solid #e0c9a8;border-radius:var(--r-md);padding:.875rem}
+.seasonal-hd{font-size:11px;font-weight:700;color:var(--e600);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem}
+.s-chip{display:inline-block;font-size:11px;color:var(--e700);background:rgba(122,82,48,.07);border:1px solid rgba(122,82,48,.16);border-radius:20px;padding:3px 9px;margin:2px 2px 0 0;cursor:pointer;transition:background .12s;font-weight:500;line-height:1.6}
+.s-chip:hover{background:rgba(122,82,48,.16)}
+
+/* ══════════════════════════════
+   MAIN CONTENT
+══════════════════════════════ */
+main{display:flex;flex-direction:column;overflow-y:auto}
+
+/* ── Prompt panel ── */
+.prompt-panel{background:linear-gradient(152deg,var(--g900) 0%,#143824 100%);padding:1.875rem 2.25rem 1.625rem;position:relative;overflow:hidden;flex-shrink:0}
+.prompt-panel::before{content:'';position:absolute;top:-100px;right:-60px;width:360px;height:360px;background:radial-gradient(circle,rgba(58,150,82,.1) 0%,transparent 65%);pointer-events:none}
+.prompt-panel::after{content:'';position:absolute;bottom:-40px;left:180px;width:200px;height:200px;background:radial-gradient(circle,rgba(82,179,107,.05) 0%,transparent 70%);pointer-events:none}
+.p-eyebrow{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--g400);margin-bottom:.3rem}
+.p-heading{font-family:'DM Serif Display',serif;font-size:23px;color:#fff;line-height:1.25;margin-bottom:1.25rem;max-width:500px}
+.p-heading em{font-style:italic;color:var(--g200)}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:11px;font-weight:600;color:rgba(255,255,255,.5);letter-spacing:.03em;text-transform:uppercase}
+.fc{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#fff;font-family:'DM Sans',sans-serif;font-size:13.5px;padding:9px 12px;border-radius:var(--r-sm);outline:none;transition:border-color .15s,background .15s;width:100%}
+.fc::placeholder{color:rgba(255,255,255,.26)}
+.fc:focus{border-color:var(--g400);background:rgba(255,255,255,.13);box-shadow:0 0 0 3px rgba(82,179,107,.15)}
+.fc option{background:#1a3a22;color:#fff}
+textarea.fc{resize:none;min-height:78px;line-height:1.55}
+.char-counter{font-size:11px;color:rgba(255,255,255,.28);text-align:right;margin-top:3px}
+.char-counter.near{color:rgba(240,165,0,.7)}
+.char-counter.over{color:rgba(239,68,68,.8)}
+
+.form-actions{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.btn-gen{display:flex;align-items:center;gap:7px;background:var(--g500);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:10px 22px;border-radius:var(--r-sm);border:none;cursor:pointer;transition:background .15s,transform .08s,box-shadow .15s;box-shadow:0 2px 8px rgba(58,150,82,.35)}
+.btn-gen:hover{background:var(--g400);box-shadow:0 4px 14px rgba(58,150,82,.4)}
+.btn-gen:active{transform:scale(.98)}
+.btn-gen:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-gen svg{width:15px;height:15px;flex-shrink:0}
+.kbd-hint{font-size:11px;color:rgba(255,255,255,.25);display:flex;align-items:center;gap:4px}
+.kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:1px 5px;font-size:10px;color:rgba(255,255,255,.4);font-family:monospace}
+
+.quick-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.q-lbl{font-size:10.5px;color:rgba(255,255,255,.25);line-height:2.2;flex-shrink:0}
+.q-chip{font-size:11.5px;font-weight:500;color:rgba(255,255,255,.6);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:4px 11px;border-radius:20px;cursor:pointer;transition:all .12s;white-space:nowrap}
+.q-chip:hover{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22)}
+
+/* ══════════════════════════════
+   OUTPUT AREA
+══════════════════════════════ */
+.output-area{flex:1;padding:1.75rem 2.25rem}
+
+/* Empty state */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;text-align:center}
+.empty-graphic{margin-bottom:1.25rem;position:relative}
+.empty-graphic svg.bg-circle{width:96px;height:96px}
+.empty-state h3{font-size:15.5px;font-weight:600;color:var(--s600);margin-bottom:.3rem}
+.empty-state p{font-size:13.5px;color:var(--s300);max-width:300px;line-height:1.6}
+.empty-hint{margin-top:.875rem;font-size:12px;color:var(--s300);background:var(--white);border:1px solid #e4e2db;border-radius:var(--r-md);padding:.625rem 1rem;display:inline-flex;align-items:center;gap:6px}
+
+/* Loading */
+.loading-state{display:none;flex-direction:column;gap:12px;padding:.5rem 0}
+.loading-state.show{display:flex}
+.loading-label{font-size:13px;color:var(--s400);display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.loading-label svg{animation:spin 1s linear infinite;width:14px;height:14px;color:var(--g500)}
+.sk{background:linear-gradient(90deg,#e8e6df 25%,#eeede6 50%,#e8e6df 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:var(--r-sm)}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Error */
+.err-box{background:#fef2f2;border:1px solid #fecaca;border-radius:var(--r-md);padding:1rem 1.25rem;display:none;margin-bottom:1rem}
+.err-box.show{display:block}
+.err-box p{font-size:13.5px;color:#991b1b;margin:0;line-height:1.5}
+
+/* ══════════════════════════════
+   DOCUMENT OUTPUT
+══════════════════════════════ */
+.sop-doc{display:none}
+.sop-doc.show{display:block}
+
+.doc-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+.tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+.tb-left h2{font-size:12px;font-weight:700;color:var(--s400);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.saved-indicator{font-size:11.5px;color:var(--g600);display:flex;align-items:center;gap:4px;opacity:0;transition:opacity .3s}
+.saved-indicator.show{opacity:1}
+.saved-indicator svg{width:12px;height:12px}
+.tb-actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn-t{display:flex;align-items:center;gap:5px;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;padding:6px 12px;border-radius:var(--r-sm);cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn-t-ghost{border:1px solid #e0ddd6;background:var(--white);color:var(--s700)}
+.btn-t-ghost:hover{background:var(--s50);border-color:#ccc}
+.btn-t-green{background:var(--g600);border:1px solid var(--g600);color:#fff}
+.btn-t-green:hover{background:var(--g700)}
+.btn-t svg{width:13px;height:13px;flex-shrink:0}
+
+/* Page count badge */
+.page-badge{font-size:11px;color:var(--s400);background:var(--s100);border-radius:20px;padding:3px 10px;font-weight:500}
+
+/* SOP Paper */
+.sop-paper{background:var(--white);border:1px solid #e0ddd6;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-sm)}
+
+.sop-hdr{background:var(--g900);padding:1.375rem 2rem;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.sop-co-name{font-family:'DM Serif Display',serif;font-size:18px;color:#fff;margin-bottom:2px}
+.sop-doc-type{font-size:9.5px;color:var(--g400);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.sop-meta-r{text-align:right;flex-shrink:0}
+.sop-num{font-size:11.5px;color:rgba(255,255,255,.4);font-weight:500;font-family:monospace}
+.sop-rev{font-size:10px;color:var(--g400);margin-top:3px}
+
+.sop-title-bar{background:var(--g800);padding:.8rem 2rem;border-bottom:2px solid var(--g600)}
+.sop-title{font-family:'DM Serif Display',serif;font-size:19px;color:#fff;outline:none;cursor:text;border-radius:var(--r-xs)}
+.sop-title:focus{box-shadow:0 0 0 2px rgba(82,179,107,.4)}
+.sop-title:hover::after{content:' ✎';font-size:14px;opacity:.4}
+.sop-subtitle{font-size:12px;color:var(--g200);margin-top:3px;opacity:.9}
+
+.sop-meta-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--g50);border-bottom:1px solid #e0ddd6}
+.sop-meta-cell{padding:.6rem 1.25rem;border-right:1px solid #e0ddd6}
+.sop-meta-cell:last-child{border-right:none}
+.smc-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--s300);margin-bottom:2px}
+.smc-val{font-size:13px;font-weight:500;color:var(--s700)}
+
+.sop-body{padding:1.625rem 2rem}
+.sop-sec{margin-bottom:1.625rem}
+.sop-sec:last-child{margin-bottom:0}
+.sop-sec-hd{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--g700);border-bottom:2px solid var(--g100);padding-bottom:5px;margin-bottom:.875rem}
+.sop-body p{font-size:13.5px;line-height:1.7;color:var(--s700);margin-bottom:.6rem}
+.sop-body p:last-child{margin-bottom:0}
+
+/* Steps */
+.sop-steps{list-style:none}
+.sop-step{display:flex;gap:11px;margin-bottom:.875rem;align-items:flex-start}
+.step-n{width:24px;height:24px;background:var(--g600);color:#fff;font-size:11px;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-body{flex:1}
+.step-body strong{font-size:13.5px;font-weight:600;color:var(--s900);display:block;margin-bottom:2px}
+.step-body span{font-size:13px;color:var(--s700);line-height:1.6}
+
+/* Checklist */
+.sop-checklist{list-style:none}
+.cl-item{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--s700);padding:7px 0;border-bottom:1px solid var(--s100);line-height:1.5}
+.cl-item:last-child{border-bottom:none}
+.cl-box{width:15px;height:15px;border:1.5px solid #c8c6be;border-radius:3px;flex-shrink:0;margin-top:2px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.cl-box:hover{border-color:var(--g500)}
+.cl-box.checked{background:var(--g600);border-color:var(--g600)}
+.cl-box.checked::after{content:'';display:block;width:4px;height:7px;border:1.5px solid #fff;border-top:none;border-left:none;transform:rotate(45deg);margin-top:-2px}
+.cl-text{flex:1}
+.cl-item.done .cl-text{text-decoration:line-through;color:var(--s300)}
+
+/* Warning */
+.warn-block{background:#fffbeb;border-left:3px solid #f59e0b;border-radius:0 var(--r-sm) var(--r-sm) 0;padding:.75rem 1rem;margin-bottom:.75rem}
+.warn-lbl{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#92400e;margin-bottom:3px}
+.warn-block p{font-size:13px;color:#78350f;margin:0;line-height:1.55}
+
+/* Materials */
+.mats-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.mat-pill{font-size:12px;font-weight:500;background:var(--g50);color:var(--g700);border:1px solid var(--g100);border-radius:20px;padding:4px 11px}
+
+/* Footer */
+.sop-footer{background:var(--s50);border-top:1px solid #e0ddd6;padding:.875rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.875rem}
+.sop-footer-txt{font-size:11px;color:var(--s300)}
+.sign-block{display:flex;gap:2rem}
+.sign-line{text-align:center}
+.sign-rule{width:108px;height:1px;background:var(--s200);margin-bottom:4px}
+.sign-lbl{font-size:10px;color:var(--s300);letter-spacing:.02em}
+
+/* ══════════════════════════════
+   MODALS
+══════════════════════════════ */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:600;display:none;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(2px)}
+.modal-bg.show{display:flex}
+
+/* Share modal */
+.modal-box{background:var(--white);border-radius:var(--r-xl);padding:2rem;max-width:440px;width:100%;box-shadow:var(--sh-lg);position:relative}
+.modal-close{position:absolute;top:1rem;right:1rem;background:var(--s100);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;color:var(--s500);display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1}
+.modal-close:hover{background:var(--s200);color:var(--s900)}
+.modal-box h3{font-size:17px;font-weight:600;color:var(--s900);margin-bottom:.25rem}
+.modal-box .modal-sub{font-size:13.5px;color:var(--s500);margin-bottom:1.25rem;line-height:1.6}
+.share-row{display:flex;gap:8px;margin-bottom:.875rem}
+.share-input{flex:1;background:var(--s50);border:1px solid #e0ddd6;border-radius:var(--r-sm);padding:9px 12px;font-size:13px;color:var(--s700);font-family:'DM Sans',sans-serif;outline:none;min-width:0}
+.modal-note{font-size:12px;color:var(--s300);line-height:1.5;display:flex;align-items:flex-start;gap:6px}
+.modal-note svg{width:13px;height:13px;flex-shrink:0;color:var(--g500);margin-top:2px}
+
+/* Paywall modal */
+.pw-box{background:var(--white);border-radius:var(--r-xl);padding:2.25rem;max-width:410px;width:100%;box-shadow:var(--sh-lg);text-align:center;position:relative}
+.pw-close{position:absolute;top:1rem;right:1rem;background:var(--s100);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;color:var(--s500);display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1}
+.pw-close:hover{background:var(--s200)}
+.pw-ico{width:52px;height:52px;background:var(--g50);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto .875rem}
+.pw-ico svg{width:26px;height:26px;color:var(--g600)}
+.pw-box h3{font-size:20px;font-weight:600;color:var(--s900);margin-bottom:.4rem}
+.pw-box .pw-sub{font-size:14px;color:var(--s500);line-height:1.6;margin-bottom:1.5rem}
+.pw-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem}
+.pw-plan{border:1.5px solid #e0ddd6;border-radius:var(--r-md);padding:1rem .875rem;text-align:center;cursor:pointer;transition:all .15s;position:relative}
+.pw-plan:hover{border-color:var(--g400);background:var(--g50)}
+.pw-plan.featured{border-color:var(--g500);background:var(--g50)}
+.pw-badge{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--g600);color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.pw-plan-name{font-size:13px;font-weight:600;color:var(--s900);margin-bottom:4px}
+.pw-price{font-size:22px;font-weight:700;color:var(--g700);line-height:1}
+.pw-price sub{font-size:12px;color:var(--s400);font-weight:400;vertical-align:middle}
+.pw-plan-desc{font-size:11.5px;color:var(--s500);margin-top:5px;line-height:1.4}
+.pw-features{text-align:left;margin-bottom:1.25rem;display:flex;flex-direction:column;gap:6px}
+.pw-feat{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--s700)}
+.pw-feat svg{width:14px;height:14px;color:var(--g500);flex-shrink:0}
+.btn-pw{width:100%;background:var(--g500);color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:12px;border-radius:var(--r-sm);cursor:pointer;transition:background .15s;margin-bottom:.75rem;box-shadow:0 2px 8px rgba(58,150,82,.3)}
+.btn-pw:hover{background:var(--g400)}
+.pw-skip{font-size:12.5px;color:var(--s400);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:2px}
+.pw-skip:hover{color:var(--s700)}
+
+/* ══════════════════════════════
+   FIRST-USE ONBOARDING TOOLTIP
+══════════════════════════════ */
+.onboarding-tip{position:absolute;bottom:-56px;left:0;background:var(--g900);color:#fff;font-size:12.5px;padding:8px 14px;border-radius:var(--r-md);white-space:nowrap;box-shadow:var(--sh-md);z-index:10;display:none;align-items:center;gap:8px}
+.onboarding-tip::before{content:'';position:absolute;top:-6px;left:20px;width:12px;height:12px;background:var(--g900);transform:rotate(45deg);border-radius:2px}
+.onboarding-tip.show{display:flex}
+.tip-close{background:rgba(255,255,255,.15);border:none;color:#fff;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0}
+
+/* ══════════════════════════════
+   PRINT STYLES
+══════════════════════════════ */
+@media print{
+  header,aside,.prompt-panel,.doc-toolbar,.upgrade-banner,
+  #toast-container,.modal-bg,.onboarding-tip,
+  .tb-actions,.doc-toolbar h2,.saved-indicator,.page-badge{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:12pt}
+  .app-shell{display:block}
+  main{overflow:visible;display:block}
+  .output-area{padding:0}
+  .sop-doc{display:block!important}
+  .sop-paper{border:none;box-shadow:none;border-radius:0}
+  .sop-hdr,.sop-title-bar{-webkit-print-color-adjust:exact}
+  .sop-hdr{background:var(--g900)!important;color:#fff!important}
+  .sop-title-bar{background:var(--g800)!important}
+  .sop-footer{break-inside:avoid}
+  .sop-step{break-inside:avoid}
+  .warn-block{break-inside:avoid}
+  .modal-bg{display:none!important}
+}
+
+/* ══════════════════════════════
+   RESPONSIVE
+══════════════════════════════ */
+@media(max-width:768px){
+  .app-shell{grid-template-columns:1fr}
+  aside{display:none}
+  .form-row{grid-template-columns:1fr}
+  .sop-meta-strip{grid-template-columns:repeat(2,1fr)}
+  .sop-meta-cell:nth-child(2){border-right:none}
+  .sop-meta-cell:nth-child(3){border-top:1px solid #e0ddd6}
+  .sop-hdr{padding:1rem 1.25rem;flex-direction:column;gap:.5rem}
+  .sop-meta-r{text-align:left}
+  .sop-body{padding:1.25rem}
+  .sop-title-bar{padding:.75rem 1.25rem}
+  .output-area{padding:1.25rem}
+  .prompt-panel{padding:1.5rem 1.25rem 1.25rem}
+  .sign-block{gap:1rem}
+  .pw-plans{grid-template-columns:1fr}
+  .hdr-right .usage-pill{display:none}
+  .kbd-hint{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Toast container -->
+<div id="toast-container" aria-live="polite"></div>
+
+<!-- Header -->
+<header>
+  <a class="logo" href="#" aria-label="FieldOps home">
+    <div class="logo-mark" aria-hidden="true">
+      <svg viewBox="0 0 18 18" fill="none"><path d="M9 2L3 6v6l6 4 6-4V6L9 2z" fill="rgba(255,255,255,.92)"/><path d="M9 6v6M6 7.5l3 1.5 3-1.5" stroke="#2d7a42" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <div class="logo-name">FieldOps</div>
+      <div class="logo-tag">For landscapers</div>
+    </div>
+  </a>
+  <div class="hdr-right">
+    <div class="usage-pill" id="usage-pill" aria-label="Remaining free SOPs">
+      <span class="count" id="usage-count">3</span> free SOPs left
+    </div>
+    <button class="btn-h btn-h-ghost" onclick="showShareModal()" aria-label="Share current document">Share</button>
+    <button class="btn-h btn-h-primary" onclick="showPaywall()">Upgrade — from $39/mo</button>
+  </div>
+</header>
+
+<!-- Upgrade banner -->
+<div class="upgrade-banner" id="upgrade-banner" role="alert">
+  <div class="ub-text"><strong>You've used all 3 free SOPs.</strong> Upgrade to keep creating unlimited documents for your crew.</div>
+  <button class="btn-ub" onclick="showPaywall()">See plans →</button>
+</div>
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ── -->
+  <aside aria-label="Navigation and saved documents">
+    <div class="sb-inner">
+      <div class="sb-sec">
+        <div class="sb-lbl">Workspace</div>
+        <button class="sb-btn active" id="btn-new" onclick="showNewForm()" aria-current="page">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10" stroke-linecap="round"/></svg>
+          New document
+        </button>
+        <button class="sb-btn" onclick="confirmClearDocs()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h10l-1 8H4L3 6zM1 4h14M6 4V2h4v2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Clear history
+        </button>
+      </div>
+
+      <div class="sb-div"></div>
+
+      <div class="sb-sec">
+        <div class="sb-lbl">Quick templates</div>
+        <button class="sb-btn" onclick="fillTemplate('mowing')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="11" width="14" height="3" rx="1"/><path d="M3 11V7l3-5h4l3 5v4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Mowing & cutting
+        </button>
+        <button class="sb-btn" onclick="fillTemplate('irrigation')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2c0 0-5 5-5 9a5 5 0 0010 0C13 7 8 2 8 2z"/></svg>
+          Irrigation
+        </button>
+        <button class="sb-btn" onclick="fillTemplate('chemical')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2h4v3l3 5v4H3v-4l3-5V2z" stroke-linejoin="round"/></svg>
+          Chemical application
+        </button>
+        <button class="sb-btn" onclick="fillTemplate('equipment')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M2 12V7l2-5h7l2 3v5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Equipment inspection
+        </button>
+        <button class="sb-btn" onclick="fillTemplate('safety')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2L3 5v4c0 3.3 2.5 5 5 5s5-1.7 5-5V5L8 2z"/></svg>
+          Safety protocols
+        </button>
+        <button class="sb-btn" onclick="fillTemplate('onboarding')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-5 6-5s6 1.7 6 5" stroke-linecap="round"/></svg>
+          New hire onboarding
+        </button>
+        <button class="sb-btn" onclick="fillTemplate('client')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 7h6M5 10h4" stroke-linecap="round"/></svg>
+          Client communication
+        </button>
+        <button class="sb-btn" onclick="fillTemplate('closeout')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Job site closeout
+        </button>
+        <button class="sb-btn" onclick="fillTemplate('pruning')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 14V6M5 9c0-3 3-7 3-7s3 4 3 7a3 3 0 01-6 0z"/></svg>
+          Tree & shrub pruning
+        </button>
+        <button class="sb-btn" onclick="fillTemplate('snow')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v12M3.5 4.5l9 7M12.5 4.5l-9 7M2 8h12" stroke-linecap="round"/></svg>
+          Snow removal
+        </button>
+      </div>
+
+      <div class="sb-div"></div>
+
+      <div class="sb-sec"><div class="sb-lbl">Saved documents</div></div>
+      <div class="doc-list-wrap" id="doc-list">
+        <p class="doc-empty-msg" id="doc-empty">No documents yet — generate your first SOP above.</p>
+      </div>
+
+      <div class="sb-div"></div>
+
+      <div class="seasonal-box">
+        <div class="seasonal-hd" id="season-title">🌿 Spring tasks</div>
+        <div id="season-chips"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main>
+
+    <!-- Prompt panel -->
+    <div class="prompt-panel" style="position:relative">
+      <div class="p-eyebrow">SOP Generator</div>
+      <h1 class="p-heading">Turn any process into a <em>professional document</em> in seconds</h1>
+
+      <div style="max-width:680px;position:relative">
+        <div class="form-row">
+          <div class="fg">
+            <label for="company-name">Company name</label>
+            <input type="text" id="company-name" class="fc" placeholder="Green Valley Landscape Co." autocomplete="organization">
+          </div>
+          <div class="fg">
+            <label for="doc-type">Document type</label>
+            <select id="doc-type" class="fc">
+              <option value="Standard Operating Procedure">Standard operating procedure (SOP)</option>
+              <option value="Employee Checklist">Employee checklist</option>
+              <option value="Safety Protocol">Safety protocol</option>
+              <option value="Training Guide">Training guide</option>
+              <option value="Onboarding Document">Onboarding document</option>
+              <option value="Equipment Inspection Form">Equipment inspection form</option>
+              <option value="Client Communication Script">Client communication script</option>
+              <option value="Job Site Closeout Checklist">Job site closeout checklist</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label for="crew-input">Who is this for?</label>
+            <input type="text" id="crew-input" class="fc" placeholder="e.g. 2-person mowing crew, new hires">
+          </div>
+          <div class="fg">
+            <label for="detail-level">Detail level</label>
+            <select id="detail-level" class="fc">
+              <option value="standard">Standard — clear and complete</option>
+              <option value="detailed">Detailed — step-by-step for new hires</option>
+              <option value="concise">Concise — quick reference card</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg" style="margin-bottom:0">
+          <label for="task-desc">Describe the task or process</label>
+          <textarea id="task-desc" class="fc" placeholder="e.g. How our crew should mow a residential lawn — including edging, trimming, blowing clippings, and gate protocol..." maxlength="600" oninput="updateCharCount(this)"></textarea>
+          <div class="char-counter" id="char-counter">0 / 600</div>
+        </div>
+        <div class="form-actions">
+          <div style="position:relative">
+            <button class="btn-gen" id="gen-btn" onclick="generateSOP()">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8h12M9 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Generate document
+            </button>
+            <div class="onboarding-tip" id="onboarding-tip">
+              👆 Click here after filling in your task — it takes ~10 seconds!
+              <button class="tip-close" onclick="dismissTip()" aria-label="Dismiss tip">×</button>
+            </div>
+          </div>
+          <div class="kbd-hint">
+            <span>or press</span>
+            <kbd class="kbd">⌘</kbd><kbd class="kbd">↵</kbd>
+          </div>
+        </div>
+        <div class="quick-row">
+          <span class="q-lbl">Try:</span>
+          <button class="q-chip" onclick="fillQuick('Residential lawn mowing SOP — edging, trimming, and cleanup for a 2-person crew')">Lawn mowing SOP</button>
+          <button class="q-chip" onclick="fillQuick('Spring irrigation startup and pressure check procedure')">Irrigation startup</button>
+          <button class="q-chip" onclick="fillQuick('Pesticide application safety protocol with PPE requirements and record-keeping')">Chemical safety</button>
+          <button class="q-chip" onclick="fillQuick('New hire first-week onboarding — equipment training, client conduct, uniform policy')">New hire onboarding</button>
+          <button class="q-chip" onclick="fillQuick('Daily pre-trip truck and trailer inspection checklist')">Equipment inspection</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Output area -->
+    <div class="output-area">
+      <div class="err-box" id="err-box" role="alert"><p id="err-text"></p></div>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="empty-state" aria-label="No document generated yet">
+        <div class="empty-graphic">
+          <svg class="bg-circle" viewBox="0 0 96 96" fill="none">
+            <circle cx="48" cy="48" r="48" fill="#f2fbf5"/>
+            <rect x="28" y="22" width="40" height="52" rx="5" fill="#ddf2e4"/>
+            <rect x="28" y="22" width="40" height="52" rx="5" stroke="#b6e4c3" stroke-width="1.5"/>
+            <path d="M20 22h40l12 12v40H20V22z" fill="none"/>
+            <rect x="34" y="36" width="28" height="2.5" rx="1.25" fill="#7dcb93"/>
+            <rect x="34" y="43" width="22" height="2" rx="1" fill="#b6e4c3"/>
+            <rect x="34" y="49" width="25" height="2" rx="1" fill="#b6e4c3"/>
+            <rect x="34" y="55" width="18" height="2" rx="1" fill="#b6e4c3"/>
+            <circle cx="68" cy="68" r="16" fill="#2d7a42"/>
+            <path d="M62 68l4 4 7-8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>Your document will appear here</h3>
+        <p>Describe a task or click a template in the sidebar to generate your first professional SOP.</p>
+        <div class="empty-hint">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" style="width:13px;height:13px;color:var(--g500)"><path d="M7 1v12M1 7h12" stroke-linecap="round"/></svg>
+          Tip: Use the quick-start chips above to generate in one click
+        </div>
+      </div>
+
+      <!-- Loading state -->
+      <div class="loading-state" id="loading-state" aria-live="polite" aria-label="Generating document">
+        <div class="loading-label">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2a6 6 0 100 12A6 6 0 008 2z" stroke-dasharray="28" stroke-dashoffset="10"/></svg>
+          <span id="loading-msg">Writing your SOP…</span>
+        </div>
+        <div class="sk" style="height:42px;width:58%"></div>
+        <div class="sk" style="height:17px;width:80%"></div>
+        <div class="sk" style="height:17px;width:68%"></div>
+        <div class="sk" style="height:17px;width:74%"></div>
+        <div style="height:10px"></div>
+        <div class="sk" style="height:17px;width:90%"></div>
+        <div class="sk" style="height:17px;width:83%"></div>
+        <div class="sk" style="height:17px;width:76%"></div>
+        <div class="sk" style="height:17px;width:60%"></div>
+      </div>
+
+      <!-- SOP Output -->
+      <div class="sop-doc" id="sop-doc">
+        <div class="doc-toolbar">
+          <div class="tb-left">
+            <h2>Generated document</h2>
+            <div class="saved-indicator" id="saved-indicator">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6l3 3 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Saved
+            </div>
+            <span class="page-badge" id="page-badge"></span>
+          </div>
+          <div class="tb-actions">
+            <button class="btn-t btn-t-ghost" onclick="copyDocText(this)" title="Copy all text to clipboard">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M2 10V2h8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Copy text
+            </button>
+            <button class="btn-t btn-t-ghost" onclick="showShareModal()" title="Share with crew">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="3" r="1.5"/><circle cx="11" cy="11" r="1.5"/><circle cx="3" cy="7" r="1.5"/><path d="M9.5 3.8L4.5 6.3M4.5 7.7l5 2.5" stroke-linecap="round"/></svg>
+              Share
+            </button>
+            <button class="btn-t btn-t-ghost" onclick="window.print()" title="Print or save as PDF">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 2h6v3H4z"/><path d="M2 5h10v6H2z"/><path d="M4 11h6v-2H4z"/><circle cx="10.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+              Print / PDF
+            </button>
+            <button class="btn-t btn-t-green" onclick="generateSOP()" title="Generate a new version">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Regenerate
+            </button>
+          </div>
+        </div>
+
+        <!-- The paper -->
+        <div class="sop-paper" id="sop-paper">
+          <div class="sop-hdr">
+            <div>
+              <div class="sop-co-name" id="out-company">Your Company</div>
+              <div class="sop-doc-type" id="out-type">Standard Operating Procedure</div>
+            </div>
+            <div class="sop-meta-r">
+              <div class="sop-num" id="out-docnum">SOP-001</div>
+              <div class="sop-rev" id="out-rev"></div>
+            </div>
+          </div>
+          <div class="sop-title-bar">
+            <div class="sop-title" id="out-title" contenteditable="true" spellcheck="true" role="textbox" aria-label="Document title — click to edit" title="Click to edit title">Untitled Document</div>
+            <div class="sop-subtitle" id="out-subtitle"></div>
+          </div>
+          <div class="sop-meta-strip">
+            <div class="sop-meta-cell"><div class="smc-lbl">Applies to</div><div class="smc-val" id="out-crew">All crew</div></div>
+            <div class="sop-meta-cell"><div class="smc-lbl">Frequency</div><div class="smc-val" id="out-freq">As needed</div></div>
+            <div class="sop-meta-cell"><div class="smc-lbl">Est. time</div><div class="smc-val" id="out-time">—</div></div>
+            <div class="sop-meta-cell"><div class="smc-lbl">Effective date</div><div class="smc-val" id="out-date">—</div></div>
+          </div>
+          <div class="sop-body" id="out-body"><!-- rendered by JS --></div>
+          <div class="sop-footer">
+            <div class="sop-footer-txt">Confidential · <span id="out-footer-co"></span> internal use only · FieldOps</div>
+            <div class="sign-block">
+              <div class="sign-line"><div class="sign-rule"></div><div class="sign-lbl">Crew member</div></div>
+              <div class="sign-line"><div class="sign-rule"></div><div class="sign-lbl">Supervisor</div></div>
+              <div class="sign-line"><div class="sign-rule"></div><div class="sign-lbl">Date</div></div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /sop-doc -->
+
+    </div><!-- /output-area -->
+  </main>
+</div><!-- /app-shell -->
+
+<!-- Share modal -->
+<div class="modal-bg" id="share-modal" role="dialog" aria-modal="true" aria-label="Share document" onclick="if(event.target===this)closeModal('share-modal')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('share-modal')" aria-label="Close">×</button>
+    <h3>Share with your crew</h3>
+    <p class="modal-sub">Send this link to any employee. They can view the document on any device — no account needed.</p>
+    <div class="share-row">
+      <input class="share-input" id="share-link-input" readonly aria-label="Shareable link">
+      <button class="btn-t btn-t-green" onclick="copyShareLink(this)">Copy link</button>
+    </div>
+    <div style="margin-bottom:1rem">
+      <button class="btn-t btn-t-ghost" style="width:100%;justify-content:center" onclick="window.print()">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" style="width:13px;height:13px"><path d="M4 2h6v3H4z"/><path d="M2 5h10v6H2z"/><path d="M4 11h6v-2H4z"/></svg>
+        Or print to PDF to share as a file
+      </button>
+    </div>
+    <div class="modal-note">
+      <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 1v12M1 7h12" stroke-linecap="round"/></svg>
+      <span>Upgrade to Pro to track who has read and signed each document in real time.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Paywall modal -->
+<div class="modal-bg" id="paywall-modal" role="dialog" aria-modal="true" aria-label="Upgrade FieldOps" onclick="if(event.target===this)closeModal('paywall-modal')">
+  <div class="pw-box">
+    <button class="pw-close" onclick="closeModal('paywall-modal')" aria-label="Close">×</button>
+    <div class="pw-ico" aria-hidden="true">
+      <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2L3 7v7c0 5 4 9 10 9s10-4 10-9V7L13 2z"/><path d="M9 13l3 3 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h3>Upgrade FieldOps</h3>
+    <p class="pw-sub">Unlimited SOPs, branded PDFs, crew sharing, and more — cancel anytime.</p>
+    <div class="pw-plans">
+      <div class="pw-plan" onclick="showPaywall()">
+        <div class="pw-plan-name">Starter</div>
+        <div class="pw-price">$39<sub>/mo</sub></div>
+        <div class="pw-plan-desc">Solo owner · Unlimited SOPs · PDF export</div>
+      </div>
+      <div class="pw-plan featured">
+        <div class="pw-badge">Most popular</div>
+        <div class="pw-plan-name">Growth</div>
+        <div class="pw-price">$89<sub>/mo</sub></div>
+        <div class="pw-plan-desc">5 staff accounts · Branded export · Crew sharing</div>
+      </div>
+    </div>
+    <div class="pw-features">
+      <div class="pw-feat"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg> Unlimited document generation</div>
+      <div class="pw-feat"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg> Your logo & colors on every document</div>
+      <div class="pw-feat"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg> Crew read-confirmation tracking</div>
+      <div class="pw-feat"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg> Seasonal SOP reminder emails</div>
+      <div class="pw-feat"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg> Priority support</div>
+    </div>
+    <button class="btn-pw" onclick="closeModal('paywall-modal');toast('Coming soon! Check back soon to sign up.','success')">Start 14-day free trial</button>
+    <button class="pw-skip" onclick="closeModal('paywall-modal')">Continue with free plan</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     JAVASCRIPT
+══════════════════════════════ -->
+<script>
+// ── Constants ──
+const FREE_LIMIT = 3;
+const LOADING_MSGS = [
+  'Writing your SOP…',
+  'Adding safety requirements…',
+  'Building your checklist…',
+  'Formatting the document…'
+];
+
+const SOP_SYSTEM = `You are an expert operations manager for a landscaping company with 15+ years field experience. Create clear, practical documents that real crews will actually use.
+
+OUTPUT ONLY these XML tags with no other text before or after:
+
+<title>Short title, 5-8 words max</title>
+<subtitle>One line — scope or who it's for</subtitle>
+<frequency>How often this is performed (e.g., Every job site, Daily, Weekly, Seasonally)</frequency>
+<estimated_time>Realistic time to complete (e.g., 30-45 minutes)</estimated_time>
+<purpose>2-3 sentences: why this procedure exists and what it protects.</purpose>
+<safety_note>One specific, practical safety note for this task. If low-risk: "Standard PPE required: work gloves, steel-toed boots, and high-visibility vest at all times on any job site."</safety_note>
+<materials>Comma-separated list of tools and materials needed</materials>
+<steps>
+Each step on its own line as: STEP TITLE: Detailed explanation of what to do and why.
+Write 7–10 steps. Minimum 6.
+</steps>
+<quality_checks>
+4–6 checkpoints crew should verify before leaving. Each on its own line: - checkpoint text
+</quality_checks>
+<notes>
+2–3 practical tips. Each line: NOTE: tip text
+</notes>
+
+Write for someone new to landscaping. Be specific, practical, direct. No corporate filler.`;
+
+// ── State ──
+let usage = parseInt(localStorage.getItem('fo_usage') || '0');
+let docs = JSON.parse(localStorage.getItem('fo_docs') || '[]');
+let isFirstVisit = !localStorage.getItem('fo_visited');
+
+// ── Boot ──
+updateUsageUI();
+renderDocList();
+setSeasonPanel();
+if (isFirstVisit) {
+  localStorage.setItem('fo_visited', '1');
+  setTimeout(() => {
+    document.getElementById('onboarding-tip').classList.add('show');
+  }, 800);
+}
+
+// ── Usage UI ──
+function updateUsageUI() {
+  const rem = Math.max(0, FREE_LIMIT - usage);
+  const pill = document.getElementById('usage-pill');
+  document.getElementById('usage-count').textContent = rem;
+  pill.className = 'usage-pill' + (rem === 0 ? ' empty' : rem === 1 ? ' warning' : '');
+  if (rem === 0) {
+    document.getElementById('upgrade-banner').classList.add('show');
+    document.getElementById('usage-count').textContent = '0';
+  }
+}
+
+// ── Toast ──
+function toast(msg, type = 'default', duration = 3000) {
+  const icons = {
+    success: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    error: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 2l10 10M12 2L2 12" stroke-linecap="round"/></svg>',
+    default: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="5"/><path d="M7 5v3M7 10h.01" stroke-linecap="round"/></svg>'
+  };
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.innerHTML = (icons[type] || icons.default) + esc(msg);
+  document.getElementById('toast-container').appendChild(el);
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => el.classList.add('show'));
+  });
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 300);
+  }, duration);
+}
+
+// ── Char counter ──
+function updateCharCount(el) {
+  const n = el.value.length;
+  const max = parseInt(el.getAttribute('maxlength'));
+  const counter = document.getElementById('char-counter');
+  counter.textContent = n + ' / ' + max;
+  counter.className = 'char-counter' + (n > max * 0.9 ? (n >= max ? ' over' : ' near') : '');
+}
+
+// ── Keyboard shortcut ──
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    generateSOP();
+  }
+  if (e.key === 'Escape') {
+    ['share-modal','paywall-modal'].forEach(closeModal);
+  }
+});
+
+// ── Onboarding tip ──
+function dismissTip() {
+  document.getElementById('onboarding-tip').classList.remove('show');
+}
+document.getElementById('task-desc').addEventListener('input', () => {
+  document.getElementById('onboarding-tip').classList.remove('show');
+});
+
+// ── Loading messages cycle ──
+let loadingInterval;
+function startLoadingCycle() {
+  let i = 0;
+  document.getElementById('loading-msg').textContent = LOADING_MSGS[0];
+  loadingInterval = setInterval(() => {
+    i = (i + 1) % LOADING_MSGS.length;
+    document.getElementById('loading-msg').textContent = LOADING_MSGS[i];
+  }, 2200);
+}
+function stopLoadingCycle() {
+  clearInterval(loadingInterval);
+}
+
+// ── Generate ──
+async function generateSOP() {
+  const task = document.getElementById('task-desc').value.trim();
+  if (!task) { toast('Please describe the task or process first.', 'error'); return; }
+
+  if (usage >= FREE_LIMIT) { showPaywall(); return; }
+
+  const company   = document.getElementById('company-name').value.trim() || 'Your Company';
+  const docType   = document.getElementById('doc-type').value;
+  const crew      = document.getElementById('crew-input').value.trim() || 'All crew members';
+  const detail    = document.getElementById('detail-level').value;
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" style="width:15px;height:15px;animation:spin 1s linear infinite"><path d="M8 2a6 6 0 100 12A6 6 0 008 2z" stroke-dasharray="28" stroke-dashoffset="10"/></svg> Generating…';
+
+  hideAll();
+  document.getElementById('loading-state').classList.add('show');
+  document.getElementById('err-box').classList.remove('show');
+  startLoadingCycle();
+
+  const prompt = `Create a ${docType} for this landscaping task.\n\nCompany: ${company}\nFor: ${crew}\nDetail: ${detail}\nTask: ${task}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: SOP_SYSTEM,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    if (!res.ok) {
+      const e = await res.json().catch(() => ({}));
+      throw new Error(e.error?.message || `API error ${res.status}`);
+    }
+    const data = await res.json();
+    const text = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+
+    usage++;
+    localStorage.setItem('fo_usage', String(usage));
+    updateUsageUI();
+
+    renderSOP(text, company, docType, crew);
+    saveDoc({ text, company, docType, crew, task, ts: Date.now() });
+    toast('Document generated and saved!', 'success');
+
+  } catch (err) {
+    document.getElementById('loading-state').classList.remove('show');
+    document.getElementById('err-box').classList.add('show');
+    document.getElementById('err-text').textContent = 'Generation failed: ' + err.message + '. Make sure you\'re viewing this inside the Claude artifact viewer.';
+    document.getElementById('empty-state').style.display = 'flex';
+    toast('Generation failed', 'error');
+  } finally {
+    stopLoadingCycle();
+    btn.disabled = false;
+    btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" style="width:15px;height:15px"><path d="M2 8h12M9 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg> Generate document';
+  }
+}
+
+// ── Render ──
+function x(text, tag) {
+  const m = text.match(new RegExp('<' + tag + '>([\\s\\S]*?)<\\/' + tag + '>'));
+  return m ? m[1].trim() : '';
+}
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderSOP(raw, company, docType, crew) {
+  stopLoadingCycle();
+  document.getElementById('loading-state').classList.remove('show');
+
+  const title    = x(raw, 'title')          || 'Operating Procedure';
+  const subtitle = x(raw, 'subtitle')       || '';
+  const freq     = x(raw, 'frequency')      || 'As needed';
+  const estTime  = x(raw, 'estimated_time') || '—';
+  const purpose  = x(raw, 'purpose')        || '';
+  const safety   = x(raw, 'safety_note')    || '';
+  const mats     = x(raw, 'materials')      || '';
+  const stepsRaw = x(raw, 'steps')          || '';
+  const qualRaw  = x(raw, 'quality_checks') || '';
+  const notesRaw = x(raw, 'notes')          || '';
+
+  // Header
+  document.getElementById('out-company').textContent  = company;
+  document.getElementById('out-type').textContent     = docType;
+  document.getElementById('out-title').textContent    = title;
+  document.getElementById('out-subtitle').textContent = subtitle;
+  document.getElementById('out-docnum').textContent   = 'SOP-' + (100 + Math.floor(Math.random() * 900));
+  document.getElementById('out-rev').textContent      = 'Rev. ' + new Date().toLocaleDateString('en-US', {month:'short', year:'numeric'});
+  document.getElementById('out-crew').textContent     = crew || 'All crew';
+  document.getElementById('out-freq').textContent     = freq;
+  document.getElementById('out-time').textContent     = estTime;
+  document.getElementById('out-date').textContent     = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+  document.getElementById('out-footer-co').textContent = company;
+
+  // Steps — handle "1. TITLE: detail", "TITLE: detail", mixed case
+  const stepLines = stepsRaw
+    .split('\n')
+    .map(s => s.trim())
+    .filter(s => s.length > 4);
+
+  let stepsHTML = '<ol class="sop-steps">';
+  let stepN = 0;
+  stepLines.forEach(line => {
+    const clean = line.replace(/^\d+[\.\)]\s*/, '').trim();
+    const ci = clean.indexOf(':');
+    if (ci > 0 && ci < 65) {
+      const heading = clean.slice(0, ci).trim();
+      const detail  = clean.slice(ci + 1).trim();
+      if (heading && detail) {
+        stepN++;
+        stepsHTML += `<li class="sop-step"><div class="step-n">${stepN}</div><div class="step-body"><strong>${esc(heading)}</strong><span>${esc(detail)}</span></div></li>`;
+      }
+    }
+  });
+  stepsHTML += '</ol>';
+
+  // Checklist — interactive checkboxes
+  const checks = qualRaw.split('\n').map(s => s.replace(/^[-•*]\s*/, '').trim()).filter(s => s.length > 3);
+  let clHTML = '<ul class="sop-checklist">';
+  checks.forEach((c, i) => {
+    clHTML += `<li class="cl-item" id="cl-${i}"><div class="cl-box" onclick="toggleCheck(${i})" role="checkbox" aria-checked="false" tabindex="0"></div><span class="cl-text">${esc(c)}</span></li>`;
+  });
+  clHTML += '</ul>';
+
+  // Materials
+  const matList = mats.split(',').map(s => s.trim()).filter(Boolean);
+
+  // Notes
+  const notes = notesRaw.split('\n').map(s => s.replace(/^NOTE:\s*/i, '').trim()).filter(s => s.length > 3);
+
+  let body = '';
+  if (purpose)      body += `<div class="sop-sec"><div class="sop-sec-hd">Purpose & scope</div><p>${esc(purpose)}</p></div>`;
+  if (safety)       body += `<div class="sop-sec"><div class="sop-sec-hd">Safety requirements</div><div class="warn-block"><div class="warn-lbl">⚠ Important</div><p>${esc(safety)}</p></div></div>`;
+  if (matList.length) body += `<div class="sop-sec"><div class="sop-sec-hd">Materials & equipment needed</div><div class="mats-wrap">${matList.map(m => `<span class="mat-pill">${esc(m)}</span>`).join('')}</div></div>`;
+  if (stepN > 0)    body += `<div class="sop-sec"><div class="sop-sec-hd">Procedure steps</div>${stepsHTML}</div>`;
+  if (checks.length) body += `<div class="sop-sec"><div class="sop-sec-hd">Quality checklist — complete before leaving site</div>${clHTML}</div>`;
+  if (notes.length)  body += `<div class="sop-sec"><div class="sop-sec-hd">Notes & tips</div>${notes.map(n => `<p>• ${esc(n)}</p>`).join('')}</div>`;
+
+  document.getElementById('out-body').innerHTML = body;
+  document.getElementById('sop-doc').classList.add('show');
+
+  // Page count estimate
+  const wordCount = (purpose + ' ' + stepsRaw + ' ' + qualRaw + ' ' + notesRaw).split(/\s+/).filter(Boolean).length;
+  const pages = Math.max(1, Math.round(wordCount / 250));
+  document.getElementById('page-badge').textContent = `~${pages} page${pages > 1 ? 's' : ''} when printed`;
+
+  // Saved indicator
+  const si = document.getElementById('saved-indicator');
+  si.classList.add('show');
+  setTimeout(() => si.classList.remove('show'), 3000);
+}
+
+// ── Interactive checklist ──
+function toggleCheck(i) {
+  const box  = document.querySelector(`#cl-${i} .cl-box`);
+  const item = document.getElementById(`cl-${i}`);
+  const isChecked = box.classList.toggle('checked');
+  box.setAttribute('aria-checked', isChecked);
+  item.classList.toggle('done', isChecked);
+}
+
+// ── Doc persistence ──
+function saveDoc(d) {
+  const entry = {
+    id: Date.now(),
+    title: d.task.slice(0, 50) + (d.task.length > 50 ? '…' : ''),
+    company: d.company,
+    docType: d.docType,
+    crew: d.crew,
+    ts: d.ts,
+    raw: d.text
+  };
+  docs.unshift(entry);
+  if (docs.length > 30) docs = docs.slice(0, 30);
+  localStorage.setItem('fo_docs', JSON.stringify(docs));
+  renderDocList();
+}
+
+function renderDocList() {
+  const wrap = document.getElementById('doc-list');
+  const empty = document.getElementById('doc-empty');
+  const existing = wrap.querySelectorAll('.doc-row');
+  existing.forEach(el => el.remove());
+
+  if (!docs.length) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  docs.forEach((d, i) => {
+    const row = document.createElement('div');
+    row.className = 'doc-row';
+    row.dataset.idx = i;
+    row.innerHTML = `
+      <button class="doc-btn" onclick="loadDoc(${i})" aria-label="Load document: ${esc(d.title)}">
+        <div class="doc-ico"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 1h6l2 2v8H2V1z"/><path d="M8 1v2h2"/><path d="M4 5h5M4 7h5M4 9h3" stroke-linecap="round"/></svg></div>
+        <div class="doc-meta">
+          <div class="doc-title">${esc(d.title)}</div>
+          <div class="doc-date">${new Date(d.ts).toLocaleDateString('en-US',{month:'short',day:'numeric'})} · ${esc(d.company)}</div>
+        </div>
+      </button>
+      <button class="doc-del" onclick="deleteDoc(${i},event)" title="Delete this document" aria-label="Delete document">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" style="width:12px;height:12px"><path d="M2 2l8 8M10 2L2 10" stroke-linecap="round"/></svg>
+      </button>`;
+    wrap.appendChild(row);
+  });
+}
+
+function loadDoc(idx) {
+  const d = docs[idx];
+  if (!d) return;
+  hideAll();
+  document.getElementById('company-name').value = d.company;
+  document.getElementById('doc-type').value = d.docType;
+  document.getElementById('crew-input').value = d.crew;
+  renderSOP(d.raw, d.company, d.docType, d.crew);
+  document.querySelectorAll('.doc-row').forEach((el, i) => el.classList.toggle('selected', i === idx));
+  toast('Document loaded', 'success');
+}
+
+function deleteDoc(idx, e) {
+  e.stopPropagation();
+  docs.splice(idx, 1);
+  localStorage.setItem('fo_docs', JSON.stringify(docs));
+  renderDocList();
+  toast('Document deleted');
+}
+
+function confirmClearDocs() {
+  if (!docs.length) { toast('No saved documents to clear'); return; }
+  if (!confirm(`Delete all ${docs.length} saved document${docs.length > 1 ? 's' : ''}? This cannot be undone.`)) return;
+  docs = [];
+  localStorage.removeItem('fo_docs');
+  renderDocList();
+  toast('History cleared');
+}
+
+// ── UI helpers ──
+function hideAll() {
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('sop-doc').classList.remove('show');
+  document.getElementById('loading-state').classList.remove('show');
+}
+
+function showNewForm() {
+  hideAll();
+  document.getElementById('empty-state').style.display = 'flex';
+  document.getElementById('task-desc').value = '';
+  updateCharCount(document.getElementById('task-desc'));
+  document.querySelectorAll('.doc-row').forEach(el => el.classList.remove('selected'));
+  document.getElementById('task-desc').focus();
+}
+
+function fillQuick(t) {
+  document.getElementById('task-desc').value = t;
+  updateCharCount(document.getElementById('task-desc'));
+  document.getElementById('task-desc').focus();
+  dismissTip();
+}
+
+function fillTemplate(type) {
+  const T = {
+    mowing:     { desc: 'Residential lawn mowing procedure — gate protocol, edging, string trimming, and clipping cleanup for a 2-person crew', crew: '2-person mowing crew',        dt: 'Standard Operating Procedure' },
+    irrigation: { desc: 'Irrigation system startup and shutdown — pressure testing, head inspection, controller programming, and seasonal winterization', crew: 'Irrigation technicians',  dt: 'Standard Operating Procedure' },
+    chemical:   { desc: 'Pesticide and herbicide application — PPE requirements, mixing procedures, buffer zones, record-keeping, and waste disposal', crew: 'Licensed applicators only', dt: 'Safety Protocol' },
+    equipment:  { desc: 'Daily pre-trip inspection checklist for trucks, trailers, mowers, and hand tools before leaving the yard each morning', crew: 'All crew members',             dt: 'Equipment Inspection Form' },
+    safety:     { desc: 'Heat illness prevention and emergency response for outdoor crew members during summer months', crew: 'All field crew',               dt: 'Safety Protocol' },
+    onboarding: { desc: 'New hire first-week orientation — equipment training, client conduct rules, uniform policy, time reporting, and performance expectations', crew: 'New hires', dt: 'Onboarding Document' },
+    client:     { desc: 'Client communication script for common situations: upsell conversations, complaint handling, scope-change discussions, and end-of-job walkthroughs', crew: 'Crew leads and account managers', dt: 'Client Communication Script' },
+    closeout:   { desc: 'End-of-job site closeout — cleanup standards, gate and lock protocol, equipment load-out, photo documentation, and client walkthrough process', crew: 'All crew members', dt: 'Job Site Closeout Checklist' },
+    pruning:    { desc: 'Tree and shrub pruning procedure — timing guidelines, correct cutting angles, tool sanitation between plants, debris disposal, and wound treatment', crew: 'Landscaping crew leads', dt: 'Standard Operating Procedure' },
+    snow:       { desc: 'Snow removal and de-icing procedure — route priority, plow operation, salt application rates, slip-and-fall liability documentation, and equipment post-use care', crew: 'Snow crew', dt: 'Standard Operating Procedure' }
+  };
+  const t = T[type];
+  if (!t) return;
+  document.getElementById('task-desc').value = t.desc;
+  document.getElementById('crew-input').value = t.crew;
+  document.getElementById('doc-type').value = t.dt;
+  updateCharCount(document.getElementById('task-desc'));
+  dismissTip();
+}
+
+// ── Copy ──
+function copyDocText(btn) {
+  const paper = document.getElementById('sop-paper');
+  navigator.clipboard.writeText(paper.innerText).then(() => {
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.6" style="width:13px;height:13px"><path d="M2 6.5l3 3 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg> Copied!';
+    toast('Text copied to clipboard', 'success');
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  }).catch(() => toast('Copy failed — try Ctrl+A then Ctrl+C', 'error'));
+}
+
+// ── Modals ──
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function showShareModal() {
+  const title = (document.getElementById('out-title').textContent || 'document').trim();
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 40);
+  const token = Math.random().toString(36).slice(2, 9);
+  document.getElementById('share-link-input').value = `https://fieldops.app/s/${slug}-${token}`;
+  document.getElementById('share-modal').classList.add('show');
+}
+
+function copyShareLink(btn) {
+  const val = document.getElementById('share-link-input').value;
+  navigator.clipboard.writeText(val).then(() => {
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✓ Copied!';
+    toast('Link copied!', 'success');
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  });
+}
+
+function showPaywall() {
+  document.getElementById('paywall-modal').classList.add('show');
+}
+
+// ── Seasonal suggestions ──
+function setSeasonPanel() {
+  const m = new Date().getMonth();
+  const seasons = {
+    spring: { months: [2,3,4], label: '🌿 Spring task ideas', chips: ['Spring cleanup SOP','Mulch installation guide','Pre-emergent herbicide application','Irrigation system startup','Aeration & overseeding'] },
+    summer: { months: [5,6,7], label: '☀️ Summer task ideas', chips: ['Heat illness prevention protocol','Drought lawn care SOP','Grub & pest inspection checklist','Mower blade maintenance SOP','Client drought communication script'] },
+    fall:   { months: [8,9,10], label: '🍂 Fall task ideas',  chips: ['Leaf removal SOP','Fall fertilization guide','Irrigation winterization procedure','Tree & shrub fall pruning','End-of-season equipment storage'] },
+    winter: { months: [11,0,1], label: '❄️ Winter task ideas', chips: ['Snow removal & de-icing SOP','Off-season equipment maintenance','Salt & de-icer application protocol','New season planning checklist','Winter crew safety protocol'] }
+  };
+  let season = seasons.spring;
+  for (const s of Object.values(seasons)) {
+    if (s.months.includes(m)) { season = s; break; }
+  }
+  document.getElementById('season-title').textContent = season.label;
+  const wrap = document.getElementById('season-chips');
+  wrap.innerHTML = '';
+  season.chips.forEach(chip => {
+    const btn = document.createElement('button');
+    btn.className = 's-chip';
+    btn.textContent = chip;
+    btn.onclick = () => fillQuick(chip);
+    wrap.appendChild(btn);
+  });
+}
+</script>
+</body>
+</html>
